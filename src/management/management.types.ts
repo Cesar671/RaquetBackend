@@ -55,6 +55,24 @@ export type VenuePromotionInput = Pick<
   'title' | 'description' | 'discountAmount' | 'conditions' | 'startsOn' | 'endsOn' | 'active'
 >
 
+export type VenueProductCategory = 'sweets' | 'drinks' | 'other'
+
+export type VenueProduct = {
+  id: string
+  name: string
+  description: string
+  category: VenueProductCategory
+  price: number
+  active: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export type VenueProductInput = Pick<
+  VenueProduct,
+  'name' | 'description' | 'category' | 'price' | 'active'
+>
+
 export type ManagementSettings = {
   courts: AdminCourt[]
   openingHours: {
@@ -74,4 +92,5 @@ export type ManagementSettings = {
   }
   announcements: VenueAnnouncement[]
   promotions: VenuePromotion[]
+  products: VenueProduct[]
 }

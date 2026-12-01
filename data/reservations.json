@@ -350,6 +350,127 @@
       "missingConfiguration": [
         "WHATSAPP_TEMPLATE_NAME"
       ]
+    },
+    "consumptionCharges": [
+      {
+        "id": "55fbd2d0-73ed-4fcf-8b77-fa7d9bba2d53",
+        "kind": "product",
+        "productId": "4da2921e-02fa-431e-92f8-7099d661bbf1",
+        "category": "drinks",
+        "name": "cocacola",
+        "description": "",
+        "quantity": 2,
+        "unitPrice": 16,
+        "amount": 32,
+        "paid": true,
+        "createdAt": "2026-12-01T01:49:42.036Z",
+        "paymentMethod": "qr"
+      },
+      {
+        "id": "950101c8-2eb6-45c3-8c49-9a7d57e628e8",
+        "kind": "product",
+        "productId": "4da2921e-02fa-431e-92f8-7099d661bbf1",
+        "category": "drinks",
+        "name": "cocacola",
+        "description": "",
+        "quantity": 1,
+        "unitPrice": 16,
+        "amount": 16,
+        "paid": true,
+        "createdAt": "2026-12-01T01:49:56.403Z",
+        "paymentMethod": "qr"
+      },
+      {
+        "id": "ec1f683c-2205-4dd0-8a37-b41c5fb9c58b",
+        "kind": "product",
+        "productId": "4da2921e-02fa-431e-92f8-7099d661bbf1",
+        "category": "drinks",
+        "name": "cocacola",
+        "description": "",
+        "quantity": 1,
+        "unitPrice": 16,
+        "amount": 16,
+        "paid": true,
+        "createdAt": "2026-12-01T01:50:04.531Z",
+        "paymentMethod": "qr"
+      }
+    ],
+    "checkoutPayments": [
+      {
+        "id": "f961cf34-db1f-4a27-af10-bb4cc36d644b",
+        "amount": 30,
+        "qrAmount": 30,
+        "cashAmount": 0,
+        "createdAt": "2026-12-01T02:20:09.980Z",
+        "courtAllocatedAmount": 30,
+        "chargeAllocations": []
+      }
+    ],
+    "discount": {
+      "type": "amount",
+      "value": 10,
+      "reason": ""
+    }
+  },
+  {
+    "id": "WR-FC053C9D-BBF9-46B6-864F-A5B9764D55A7",
+    "reservationName": "prueba",
+    "phone": "77777777",
+    "gameType": "Raquet",
+    "depositAmount": 40,
+    "courtHourlyRate": 40,
+    "courtAmount": 80,
+    "consumptionCharges": [],
+    "checkoutPayments": [],
+    "bookings": [
+      {
+        "date": "2026-11-30",
+        "courtId": 1,
+        "hours": [
+          "21:00",
+          "22:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-12-01T02:18:23.009Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59177777777",
+      "missingConfiguration": [
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
+  },
+  {
+    "id": "WR-F29A69DE-D4EF-4716-84E4-8B4B9270C185",
+    "reservationName": "cesar",
+    "phone": "77777777",
+    "gameType": "Wally",
+    "depositAmount": 0,
+    "courtHourlyRate": 35,
+    "courtAmount": 35,
+    "consumptionCharges": [],
+    "checkoutPayments": [],
+    "bookings": [
+      {
+        "date": "2026-12-01",
+        "courtId": 1,
+        "hours": [
+          "22:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-12-01T04:23:33.156Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59177777777",
+      "missingConfiguration": [
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
     }
   }
 ]

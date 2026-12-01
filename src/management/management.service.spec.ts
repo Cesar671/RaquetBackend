@@ -17,6 +17,8 @@ describe('ManagementService input validation', () => {
       contact: { landline: '', mobile: '', whatsappNumber: '' },
       location: { coordinates: '', timeZone: '' },
       announcements: [],
+      promotions: [],
+      products: [],
     }
 
     await expect(service.updateSettings(settings)).rejects.toBeInstanceOf(BadRequestException)
@@ -40,6 +42,7 @@ describe('ManagementService input validation', () => {
       location: { coordinates: '0,0', timeZone: 'America/La_Paz' },
       announcements: [],
       promotions: [],
+      products: [],
     }
 
     await expect(service.updateSettings(settings)).rejects.toThrow(
@@ -103,6 +106,42 @@ describe('ManagementService input validation', () => {
       conditions: 'Válido para Wally',
       startsOn: '2026-02-30',
       endsOn: '2026-03-10',
+      active: true,
+    })).rejects.toBeInstanceOf(BadRequestException)
+  })
+
+  it('creates, updates and publishes only active products', async () => {
+    const directory = await mkdtemp(join(tmpdir(), 'wally-products-'))
+    try {
+      const productService = new ManagementService()
+      Object.defineProperty(productService, 'dataFile', { value: join(directory, 'management.json') })
+      const product = await productService.createProduct({
+        name: 'Agua 500 ml',
+        description: 'Sin gas',
+        category: 'drinks',
+        price: 5,
+        active: true,
+      })
+
+      expect(product.id).toBeTruthy()
+      expect((await productService.getPublicConfig()).products).toContainEqual(
+        expect.objectContaining({ id: product.id, name: 'Agua 500 ml' }),
+      )
+
+      await productService.updateProduct(product.id, { ...product, active: false })
+      expect((await productService.getSettings()).products[0].active).toBe(false)
+      expect((await productService.getPublicConfig()).products).toEqual([])
+    } finally {
+      await rm(directory, { recursive: true, force: true })
+    }
+  })
+
+  it('rejects a product with an invalid price', async () => {
+    await expect(service.createProduct({
+      name: 'Agua',
+      description: '',
+      category: 'drinks',
+      price: 0,
       active: true,
     })).rejects.toBeInstanceOf(BadRequestException)
   })

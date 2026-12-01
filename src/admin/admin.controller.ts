@@ -13,9 +13,19 @@ import {
 } from '@nestjs/common'
 import { AdminAuthGuard } from './auth/admin-auth.guard.js'
 import { ManagementService } from '../management/management.service.js'
-import type { ManagementSettings, VenuePromotionInput } from '../management/management.types.js'
+import type {
+  ManagementSettings,
+  VenueProductInput,
+  VenuePromotionInput,
+} from '../management/management.types.js'
 import { ReservationService } from '../reservations/reservation.service.js'
-import type { CreateAdminReservationInput } from '../reservations/reservation.types.js'
+import { DataManagementService } from './data-management.service.js'
+import type {
+  AddConsumptionInput,
+  CheckoutReservationInput,
+  CreateAdminReservationInput,
+  ExtendReservationInput,
+} from '../reservations/reservation.types.js'
 
 @UseGuards(AdminAuthGuard)
 @Controller('api/admin')
@@ -23,6 +33,7 @@ export class AdminController {
   constructor(
     private readonly reservations: ReservationService,
     private readonly management: ManagementService,
+    private readonly data: DataManagementService,
   ) {}
 
   @Get('overview')
@@ -47,6 +58,69 @@ export class AdminController {
     return this.reservations.getAdminReservations({ status, search, date })
   }
 
+  @Get('consumption/other')
+  getOtherSalesAccount(@Query('date') date: string) {
+    return this.reservations.getOtherSalesAccount(date)
+  }
+
+  @Get('income/other')
+  getIncomeOtherAccounts(
+    @Query('from') from: string,
+    @Query('to') to: string,
+  ) {
+    return this.reservations.getOtherSalesAccounts(from, to)
+  }
+
+  @Get('income/closures')
+  getIncomeClosures(
+    @Query('from') from: string,
+    @Query('to') to: string,
+  ) {
+    return this.reservations.getCashDayClosures(from, to)
+  }
+
+  @Post('income/closures')
+  closeIncomeDay(@Body() body: { date?: string }) {
+    return this.reservations.closeCashDay(body?.date ?? '')
+  }
+
+  @Get('data/summary')
+  getDataSummary() {
+    return this.data.getSummary()
+  }
+
+  @Get('data/history')
+  getDataHistory() {
+    return this.data.getHistory()
+  }
+
+  @Get('data/backup')
+  downloadDataBackup() {
+    return this.data.downloadBackup()
+  }
+
+  @Get('data/reservations')
+  exportReservations(
+    @Query('from') from: string,
+    @Query('to') to: string,
+  ) {
+    return this.data.getReservationExport(from, to)
+  }
+
+  @Post('data/preview')
+  previewDataImport(@Body() body: { backup?: unknown; mode?: 'merge' | 'replace' }) {
+    return this.data.previewImport(body?.backup, body?.mode ?? 'merge')
+  }
+
+  @Post('data/import')
+  importData(@Body() body: {
+    backup?: unknown
+    mode?: 'merge' | 'replace'
+    fileName?: string
+  }) {
+    return this.data.importBackup(body?.backup, body?.mode ?? 'merge', body?.fileName)
+  }
+
   @Post('reservations')
   createReservation(@Body() body: CreateAdminReservationInput) {
     return this.reservations.createAdminReservation(body)
@@ -65,6 +139,81 @@ export class AdminController {
     )
     if (!availability) throw new NotFoundException('No encontramos una reserva con ese ID.')
     return availability
+  }
+
+  @Post('reservations/:id/consumption')
+  async addReservationConsumption(
+    @Param('id') id: string,
+    @Body() body: AddConsumptionInput,
+  ) {
+    const reservation = await this.reservations.addConsumption(id, body)
+    if (!reservation) throw new NotFoundException('No encontramos una reserva con ese ID.')
+    return reservation
+  }
+
+  @Delete('reservations/:id/consumption/:chargeId')
+  async removeReservationConsumption(
+    @Param('id') id: string,
+    @Param('chargeId') chargeId: string,
+  ) {
+    const reservation = await this.reservations.removeConsumptionCharge(id, chargeId)
+    if (!reservation) throw new NotFoundException('No encontramos ese consumo.')
+    return reservation
+  }
+
+  @Post('reservations/:id/consumption/:chargeId/payment')
+  async payReservationConsumption(
+    @Param('id') id: string,
+    @Param('chargeId') chargeId: string,
+    @Body() body: { paymentMethod?: string },
+  ) {
+    const reservation = await this.reservations.payConsumptionCharge(
+      id,
+      chargeId,
+      body?.paymentMethod ?? '',
+    )
+    if (!reservation) throw new NotFoundException('No encontramos ese consumo.')
+    return reservation
+  }
+
+  @Delete('reservations/:id/consumption/:chargeId/payment')
+  async undoReservationConsumptionPayment(
+    @Param('id') id: string,
+    @Param('chargeId') chargeId: string,
+  ) {
+    const reservation = await this.reservations.undoConsumptionChargePayment(id, chargeId)
+    if (!reservation) throw new NotFoundException('No encontramos ese consumo.')
+    return reservation
+  }
+
+  @Post('reservations/:id/extensions')
+  async extendReservation(
+    @Param('id') id: string,
+    @Body() body: ExtendReservationInput,
+  ) {
+    const reservation = await this.reservations.extendReservation(id, body)
+    if (!reservation) throw new NotFoundException('No encontramos una reserva con ese ID.')
+    return reservation
+  }
+
+  @Post('reservations/:id/checkout')
+  async checkoutReservation(
+    @Param('id') id: string,
+    @Body() body: CheckoutReservationInput,
+  ) {
+    const reservation = await this.reservations.checkoutReservation(id, body)
+    if (!reservation) throw new NotFoundException('No encontramos una reserva con ese ID.')
+    return reservation
+  }
+
+  @Delete('reservations/:id/checkout/:paymentId')
+  async undoCheckoutPayment(
+    @Param('id') id: string,
+    @Param('paymentId') paymentId: string,
+  ) {
+    const reservation = await this.reservations.undoCheckoutPayment(id, paymentId)
+    if (!reservation) throw new NotFoundException('No encontramos el cobro.')
+    return reservation
   }
 
   @Patch('reservations/:id')
@@ -141,5 +290,20 @@ export class AdminController {
     const promotion = await this.management.deletePromotion(id)
     if (!promotion) throw new NotFoundException('No encontramos esa promoción.')
     return promotion
+  }
+
+  @Post('products')
+  createProduct(@Body() body: VenueProductInput) {
+    return this.management.createProduct(body)
+  }
+
+  @Patch('products/:id')
+  async updateProduct(
+    @Param('id') id: string,
+    @Body() body: VenueProductInput,
+  ) {
+    const product = await this.management.updateProduct(id, body)
+    if (!product) throw new NotFoundException('No encontramos ese producto.')
+    return product
   }
 }

@@ -197,5 +197,17 @@
       "createdAt": "2026-11-27T00:32:01.715Z",
       "updatedAt": "2026-11-27T00:32:01.715Z"
     }
+  ],
+  "products": [
+    {
+      "id": "4da2921e-02fa-431e-92f8-7099d661bbf1",
+      "name": "cocacola",
+      "description": "",
+      "category": "drinks",
+      "price": 16,
+      "active": true,
+      "createdAt": "2026-12-01T01:34:09.503Z",
+      "updatedAt": "2026-12-01T01:34:09.503Z"
+    }
   ]
 }

@@ -6,6 +6,8 @@ import type {
   ManagementSettings,
   VenueAnnouncement,
   VenuePrice,
+  VenueProduct,
+  VenueProductInput,
   VenuePromotion,
   VenuePromotionInput,
 } from './management.types.js'
@@ -54,6 +56,7 @@ const initialSettings: ManagementSettings = {
   },
   announcements: [],
   promotions: [],
+  products: [],
 }
 
 const validTime = (time: unknown) =>
@@ -108,6 +111,7 @@ export class ManagementService {
         ...saved,
         prices,
         promotions: Array.isArray(saved.promotions) ? saved.promotions : [],
+        products: Array.isArray(saved.products) ? saved.products : [],
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
@@ -123,6 +127,7 @@ export class ManagementService {
       courts: settings.courts.filter((court) => court.active),
       openingHours: settings.openingHours,
       prices: settings.prices.filter((price) => price.active),
+      products: settings.products.filter((product) => product.active),
       services: settings.services.filter((service) => service.active),
       contact: settings.contact,
       location: settings.location,
@@ -139,6 +144,15 @@ export class ManagementService {
     this.validateSettings(input)
     await this.saveSettings(input)
     return input
+  }
+
+  validateImportedSettings(input: unknown): ManagementSettings {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      throw new BadRequestException('El archivo no contiene una configuración válida del local.')
+    }
+    const settings = input as ManagementSettings
+    this.validateSettings(settings)
+    return structuredClone(settings)
   }
 
   async createAnnouncement(input: Pick<VenueAnnouncement, 'title' | 'message' | 'active'>) {
@@ -229,6 +243,31 @@ export class ManagementService {
     return promotion
   }
 
+  async createProduct(input: VenueProductInput) {
+    const productInput = this.normalizeProductInput(input)
+    const settings = await this.getSettings()
+    const now = new Date().toISOString()
+    const product: VenueProduct = {
+      id: randomUUID(),
+      ...productInput,
+      createdAt: now,
+      updatedAt: now,
+    }
+    settings.products.unshift(product)
+    await this.saveSettings(settings)
+    return product
+  }
+
+  async updateProduct(id: string, input: VenueProductInput) {
+    const productInput = this.normalizeProductInput(input)
+    const settings = await this.getSettings()
+    const product = settings.products.find((item) => item.id === id)
+    if (!product) return null
+    Object.assign(product, productInput, { updatedAt: new Date().toISOString() })
+    await this.saveSettings(settings)
+    return product
+  }
+
   private validateSettings(input: ManagementSettings) {
     if (!input || !Array.isArray(input.courts) || input.courts.length === 0) {
       throw new BadRequestException('Debe existir al menos una cancha.')
@@ -277,6 +316,13 @@ export class ManagementService {
     if (!Array.isArray(input.promotions)) {
       throw new BadRequestException('Revisa las promociones.')
     }
+    if (!Array.isArray(input.products)) {
+      throw new BadRequestException('Revisa los productos.')
+    }
+    for (const product of input.products) this.normalizeProductInput(product)
+    if (new Set(input.products.map((product) => product.id)).size !== input.products.length) {
+      throw new BadRequestException('No puede haber identificadores de producto repetidos.')
+    }
     if (input.promotions.some((promotion) => !promotion?.id?.trim())) {
       throw new BadRequestException('Revisa los identificadores de las promociones.')
     }
@@ -319,6 +365,27 @@ export class ManagementService {
       discountAmount: input.discountAmount,
       startsOn: input.startsOn,
       endsOn: input.endsOn,
+      active: input.active,
+    }
+  }
+
+  private normalizeProductInput(input: VenueProductInput): VenueProductInput {
+    const name = input?.name?.trim()
+    const description = typeof input?.description === 'string' ? input.description.trim() : ''
+    if (
+      !name
+      || !['sweets', 'drinks', 'other'].includes(input?.category)
+      || !Number.isFinite(input?.price)
+      || input.price <= 0
+      || typeof input?.active !== 'boolean'
+    ) {
+      throw new BadRequestException('Completa el nombre, la categoría, el precio y el estado del producto.')
+    }
+    return {
+      name,
+      description,
+      category: input.category,
+      price: input.price,
       active: input.active,
     }
   }

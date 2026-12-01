@@ -1,0 +1,20 @@
+[
+  {
+    "operation": "import-replace",
+    "details": "raquet-dashboard-backup-2026-12-01.json · Reemplazar",
+    "recordCount": 41,
+    "errorCount": 0,
+    "result": "completed",
+    "id": "706ad657-5f6c-489e-a22b-27e50b08ff90",
+    "occurredAt": "2026-12-01T04:11:14.833Z"
+  },
+  {
+    "operation": "backup-export",
+    "details": "Base de datos completa",
+    "recordCount": 19,
+    "errorCount": 0,
+    "result": "completed",
+    "id": "eca4cc7a-fdd0-4dce-b33a-4fd12cb270bc",
+    "occurredAt": "2026-12-01T04:10:34.653Z"
+  }
+]
