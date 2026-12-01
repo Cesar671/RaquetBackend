@@ -11,11 +11,11 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common'
-import { AdminAuthGuard } from './admin-auth.guard.js'
-import { ManagementService } from './management.service.js'
-import { ReservationService } from './reservation.service.js'
-import type { ManagementSettings, VenuePromotionInput } from './management.types.js'
-import type { CreateAdminReservationInput } from './reservation.types.js'
+import { AdminAuthGuard } from './auth/admin-auth.guard.js'
+import { ManagementService } from '../management/management.service.js'
+import type { ManagementSettings, VenuePromotionInput } from '../management/management.types.js'
+import { ReservationService } from '../reservations/reservation.service.js'
+import type { CreateAdminReservationInput } from '../reservations/reservation.types.js'
 
 @UseGuards(AdminAuthGuard)
 @Controller('api/admin')

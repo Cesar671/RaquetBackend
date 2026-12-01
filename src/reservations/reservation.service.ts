@@ -7,8 +7,8 @@ import type {
   CreateReservationInput,
   Reservation,
 } from './reservation.types.js'
-import { ManagementService } from './management.service.js'
-import type { ManagementSettings } from './management.types.js'
+import { ManagementService } from '../management/management.service.js'
+import type { ManagementSettings } from '../management/management.types.js'
 
 const getDateKey = (date: Date) => {
   const year = date.getFullYear()
@@ -17,7 +17,7 @@ const getDateKey = (date: Date) => {
   return `${year}-${month}-${day}`
 }
 
-const PUBLIC_BOOKING_DAYS_AHEAD = 10
+const PUBLIC_BOOKING_DAYS_AHEAD = 6
 
 @Injectable()
 export class ReservationService {
@@ -260,7 +260,7 @@ export class ReservationService {
       params.startDate < publicDateRange.startDate
       || params.endDate > publicDateRange.endDate
     ) {
-      throw new Error('La búsqueda pública solo permite fechas desde hoy hasta los próximos 10 días.')
+      throw new Error('La búsqueda pública solo permite fechas desde hoy hasta 6 días después (7 días contando hoy).')
     }
     if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(params.timeFrom)
       || !/^([01]\d|2[0-3]):[0-5]\d$/.test(params.timeTo)
@@ -351,6 +351,13 @@ export class ReservationService {
     if (!['Wally', 'Raquet'].includes(input.gameType)) {
       throw new BadRequestException('El tipo de juego no es válido.')
     }
+    if (
+      requirePaymentMethod
+      && input.gameType === 'Wally'
+      && typeof input.ballProvidedByVenue !== 'boolean'
+    ) {
+      throw new BadRequestException('Selecciona si la reserva de Wally será con balón o sin balón.')
+    }
     const paymentMethod = 'paymentMethod' in input ? input.paymentMethod : undefined
     const validPaymentMethods = ['Pago por QR', 'Confirmación por WhatsApp']
     if (
@@ -392,7 +399,7 @@ export class ReservationService {
           throw new BadRequestException('No puedes reservar horarios en una fecha pasada.')
         }
         if (publicDateRange && booking.date > publicDateRange.endDate) {
-          throw new BadRequestException('Las reservas públicas solo permiten fechas hasta los próximos 10 días.')
+          throw new BadRequestException('Las reservas públicas solo permiten fechas hasta 6 días después (7 días contando hoy).')
         }
       }
 
@@ -432,6 +439,9 @@ export class ReservationService {
       reservationName: input.reservationName.trim(),
       phone: input.phone.trim(),
       gameType: input.gameType,
+      ...(input.gameType === 'Wally' && typeof input.ballProvidedByVenue === 'boolean'
+        ? { ballProvidedByVenue: input.ballProvidedByVenue }
+        : {}),
       ...(paymentMethod ? { paymentMethod } : {}),
       depositAmount,
       bookings: normalizedBookings,
@@ -565,6 +575,9 @@ export class ReservationService {
         reservationName: input.reservationName.trim(),
         phone: input.phone.trim(),
         gameType: input.gameType,
+        ballProvidedByVenue: input.gameType === 'Wally'
+          ? input.ballProvidedByVenue ?? reservation.ballProvidedByVenue
+          : undefined,
         depositAmount,
         bookings,
       })

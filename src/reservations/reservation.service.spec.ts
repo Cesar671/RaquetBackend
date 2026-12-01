@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ReservationService } from './reservation.service.js'
-import { ManagementService } from './management.service.js'
-import type { ManagementSettings } from './management.types.js'
+import { ManagementService } from '../management/management.service.js'
+import type { ManagementSettings } from '../management/management.types.js'
 
 describe('ReservationService WhatsApp delivery', () => {
   const service = new ReservationService(new ManagementService())
@@ -80,6 +80,7 @@ describe('ReservationService WhatsApp delivery', () => {
       reservationName: 'Cliente',
       phone: '71749816',
       gameType: 'Wally' as const,
+      ballProvidedByVenue: true,
       paymentMethod: 'Pago por QR',
       bookings: [{ date: dateInDays(5), courtId: 1, hours: ['10:00'] }],
     }
@@ -91,6 +92,7 @@ describe('ReservationService WhatsApp delivery', () => {
         reservationName: 'Cliente',
         phone: '71749816',
         gameType: 'Wally',
+        ballProvidedByVenue: true,
         paymentMethod: 'Pago por QR',
       })).rejects.toBeInstanceOf(BadRequestException)
     })
@@ -116,47 +118,87 @@ describe('ReservationService WhatsApp delivery', () => {
       })).rejects.toThrow('El anticipo debe ser un monto válido igual o mayor a cero.')
     })
 
-    it('allows public bookings through the tenth day ahead', async () => {
-      const { service, directory } = await createTestService()
+    it('allows public bookings through the seventh calendar day', async () => {
+      const { service, dataFile, directory } = await createTestService()
 
       try {
-        await expect(service.createReservation({
+        const created = await service.createReservation({
           ...validBooking,
-          bookings: [{ date: dateInDays(10), courtId: 1, hours: ['10:00'] }],
-        })).resolves.toMatchObject({
-          bookings: [{ date: dateInDays(10), hours: ['10:00'] }],
+          ballProvidedByVenue: false,
+          bookings: [{ date: dateInDays(6), courtId: 1, hours: ['10:00'] }],
         })
+        const savedReservations = JSON.parse(await readFile(dataFile, 'utf8'))
+
+        expect(created).toMatchObject({
+          ballProvidedByVenue: false,
+          bookings: [{ date: dateInDays(6), hours: ['10:00'] }],
+        })
+        expect(savedReservations[0].ballProvidedByVenue).toBe(false)
       } finally {
         await rm(directory, { recursive: true, force: true })
       }
     })
 
-    it('rejects public bookings beyond the tenth day', async () => {
+    it('requires public Wally reservations to select a ball option', async () => {
       const { service, directory } = await createTestService()
 
       try {
         await expect(service.createReservation({
           ...validBooking,
-          bookings: [{ date: dateInDays(11), courtId: 1, hours: ['10:00'] }],
-        })).rejects.toThrow('Las reservas públicas solo permiten fechas hasta los próximos 10 días.')
+          ballProvidedByVenue: undefined,
+        })).rejects.toThrow('Selecciona si la reserva de Wally será con balón o sin balón.')
       } finally {
         await rm(directory, { recursive: true, force: true })
       }
     })
 
-    it('rejects public searches extending beyond the tenth day', async () => {
+    it('rejects public bookings beyond the seventh calendar day', async () => {
+      const { service, directory } = await createTestService()
+
+      try {
+        await expect(service.createReservation({
+          ...validBooking,
+          bookings: [{ date: dateInDays(7), courtId: 1, hours: ['10:00'] }],
+        })).rejects.toThrow('Las reservas públicas solo permiten fechas hasta 6 días después (7 días contando hoy).')
+      } finally {
+        await rm(directory, { recursive: true, force: true })
+      }
+    })
+
+    it('allows public searches through the seventh calendar day', async () => {
+      const { service, directory } = await createTestService()
+
+      try {
+        const lastBookableDay = dateInDays(6)
+        const results = await service.searchAvailability({
+          startDate: lastBookableDay,
+          endDate: lastBookableDay,
+          courtId: 'all',
+          timeFrom: '10:00',
+          timeTo: '11:00',
+          duration: 1,
+        })
+
+        expect(results).toHaveLength(1)
+        expect(results[0].date).toBe(lastBookableDay)
+      } finally {
+        await rm(directory, { recursive: true, force: true })
+      }
+    })
+
+    it('rejects public searches extending beyond the seventh calendar day', async () => {
       const management = new ManagementService()
       vi.spyOn(management, 'getSettings').mockResolvedValue(settings)
       const service = new ReservationService(management)
 
       await expect(service.searchAvailability({
         startDate: dateInDays(5),
-        endDate: dateInDays(11),
+        endDate: dateInDays(7),
         courtId: 'all',
         timeFrom: '00:00',
         timeTo: '23:59',
         duration: 1,
-      })).rejects.toThrow('La búsqueda pública solo permite fechas desde hoy hasta los próximos 10 días.')
+      })).rejects.toThrow('La búsqueda pública solo permite fechas desde hoy hasta 6 días después (7 días contando hoy).')
     })
 
     it('allows dashboard bookings on any date and hourly slot', async () => {

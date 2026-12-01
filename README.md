@@ -25,6 +25,15 @@
 
 [Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
 
+## Source structure
+
+- `src/app.module.ts` composes the root application and shared infrastructure.
+- `src/admin/` contains administrator routes and authentication.
+- `src/management/` contains venue settings and managed content.
+- `src/reservations/` contains reservation routes, business logic, types, and
+  focused tests.
+- `data/` stores the JSON-backed management and reservation records.
+
 ## Project setup
 
 ```bash

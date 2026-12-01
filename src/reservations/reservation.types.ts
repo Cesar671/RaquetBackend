@@ -15,6 +15,7 @@ export type CreateReservationInput = {
   reservationName: string
   phone: string
   gameType: 'Wally' | 'Raquet'
+  ballProvidedByVenue?: boolean
   paymentMethod: string
 }
 
@@ -27,6 +28,7 @@ export type Reservation = {
   reservationName: string
   phone: string
   gameType: 'Wally' | 'Raquet'
+  ballProvidedByVenue?: boolean
   paymentMethod?: string
   depositAmount?: number
   bookings: Booking[]

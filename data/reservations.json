@@ -150,5 +150,206 @@
         "WHATSAPP_TEMPLATE_NAME"
       ]
     }
+  },
+  {
+    "id": "WR-C5109C81-3CA1-4CEC-8328-B2CFE16AF621",
+    "reservationName": "prueba",
+    "phone": "73751241",
+    "gameType": "Wally",
+    "paymentMethod": "Confirmación por WhatsApp",
+    "depositAmount": 0,
+    "bookings": [
+      {
+        "date": "2026-11-27",
+        "courtId": 1,
+        "hours": [
+          "21:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T20:19:23.203Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "missingConfiguration": [
+        "WHATSAPP_CLOUD_API_TOKEN",
+        "WHATSAPP_PHONE_NUMBER_ID",
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
+  },
+  {
+    "id": "WR-70BA9791-8B69-4E4B-8E06-87B8F2ED83D7",
+    "reservationName": "prueba reserva con balon",
+    "phone": "73751241",
+    "gameType": "Wally",
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "bookings": [
+      {
+        "date": "2026-11-27",
+        "courtId": 1,
+        "hours": [
+          "20:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T20:20:18.260Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "missingConfiguration": [
+        "WHATSAPP_CLOUD_API_TOKEN",
+        "WHATSAPP_PHONE_NUMBER_ID",
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
+  },
+  {
+    "id": "WR-47137056-E486-4BCF-846E-8CFF3DA00527",
+    "reservationName": "asdqweqwe",
+    "phone": "73751241",
+    "gameType": "Raquet",
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "bookings": [
+      {
+        "date": "2026-11-28",
+        "courtId": 1,
+        "hours": [
+          "16:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T20:22:32.263Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "missingConfiguration": [
+        "WHATSAPP_CLOUD_API_TOKEN",
+        "WHATSAPP_PHONE_NUMBER_ID",
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
+  },
+  {
+    "id": "WR-45769F76-B72C-49C6-8D8A-48CA4720E73D",
+    "reservationName": "asdadsad",
+    "phone": "73751241",
+    "gameType": "Wally",
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "bookings": [
+      {
+        "date": "2026-11-27",
+        "courtId": 1,
+        "hours": [
+          "18:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T20:35:01.827Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "missingConfiguration": [
+        "WHATSAPP_CLOUD_API_TOKEN",
+        "WHATSAPP_PHONE_NUMBER_ID",
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
+  },
+  {
+    "id": "WR-C3006DA2-21CB-4DAD-B09D-AEB85902B6FB",
+    "reservationName": "ADADASD",
+    "phone": "73751241",
+    "gameType": "Raquet",
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "bookings": [
+      {
+        "date": "2026-11-27",
+        "courtId": 1,
+        "hours": [
+          "19:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T21:49:19.095Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "missingConfiguration": [
+        "WHATSAPP_CLOUD_API_TOKEN",
+        "WHATSAPP_PHONE_NUMBER_ID",
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
+  },
+  {
+    "id": "WR-FB0B8653-18FC-4214-8655-C54B8B9B60F0",
+    "reservationName": "asdqweqwe",
+    "phone": "73751241",
+    "gameType": "Wally",
+    "ballProvidedByVenue": false,
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "bookings": [
+      {
+        "date": "2026-11-27",
+        "courtId": 1,
+        "hours": [
+          "22:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-11-27T22:20:28.446Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "missingConfiguration": [
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
+  },
+  {
+    "id": "WR-AB4371FF-8635-4103-BD7B-E5A9A10956CD",
+    "reservationName": "cesar",
+    "phone": "77777777",
+    "gameType": "Wally",
+    "ballProvidedByVenue": true,
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "bookings": [
+      {
+        "date": "2026-11-30",
+        "courtId": 1,
+        "hours": [
+          "18:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-12-01T01:01:03.728Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "not-configured",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59177777777",
+      "missingConfiguration": [
+        "WHATSAPP_TEMPLATE_NAME"
+      ]
+    }
   }
 ]

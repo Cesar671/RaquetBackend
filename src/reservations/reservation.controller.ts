@@ -1,6 +1,6 @@
 import { BadRequestException, Controller, Get, Param, Post, Body, Query } from '@nestjs/common'
 import { ReservationService } from './reservation.service.js'
-import { ManagementService } from './management.service.js'
+import { ManagementService } from '../management/management.service.js'
 import type { CreateReservationInput } from './reservation.types.js'
 
 @Controller('api')
