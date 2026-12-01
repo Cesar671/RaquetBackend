@@ -450,7 +450,7 @@
     "gameType": "Wally",
     "depositAmount": 0,
     "courtHourlyRate": 35,
-    "courtAmount": 35,
+    "courtAmount": 70,
     "consumptionCharges": [],
     "checkoutPayments": [],
     "bookings": [
@@ -458,7 +458,8 @@
         "date": "2026-12-01",
         "courtId": 1,
         "hours": [
-          "22:00"
+          "22:00",
+          "23:00"
         ]
       }
     ],
@@ -471,6 +472,7 @@
       "missingConfiguration": [
         "WHATSAPP_TEMPLATE_NAME"
       ]
-    }
+    },
+    "depositPayments": []
   }
 ]
