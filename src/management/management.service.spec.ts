@@ -120,17 +120,25 @@ describe('ManagementService input validation', () => {
         description: 'Sin gas',
         category: 'drinks',
         price: 5,
+        stock: 3,
         active: true,
       })
 
       expect(product.id).toBeTruthy()
-      expect((await productService.getPublicConfig()).products).toContainEqual(
-        expect.objectContaining({ id: product.id, name: 'Agua 500 ml' }),
-      )
+      const [publicProduct] = (await productService.getPublicConfig()).products
+      expect(publicProduct).toMatchObject({ id: product.id, name: 'Agua 500 ml' })
+      expect(publicProduct).not.toHaveProperty('stock')
 
       await productService.updateProduct(product.id, { ...product, active: false })
       expect((await productService.getSettings()).products[0].active).toBe(false)
       expect((await productService.getPublicConfig()).products).toEqual([])
+
+      await productService.updateProduct(product.id, { ...product, active: true })
+      await productService.adjustProductStock([{ productId: product.id, delta: -2 }])
+      expect((await productService.getSettings()).products[0].stock).toBe(1)
+      await expect(
+        productService.adjustProductStock([{ productId: product.id, delta: -2 }]),
+      ).rejects.toThrow('Stock insuficiente')
     } finally {
       await rm(directory, { recursive: true, force: true })
     }
@@ -142,7 +150,21 @@ describe('ManagementService input validation', () => {
       description: '',
       category: 'drinks',
       price: 0,
+      stock: 0,
       active: true,
     })).rejects.toBeInstanceOf(BadRequestException)
+  })
+
+  it('rejects a product with a negative or fractional stock', async () => {
+    for (const stock of [-1, 1.5]) {
+      await expect(service.createProduct({
+        name: 'Agua',
+        description: '',
+        category: 'drinks',
+        price: 5,
+        stock,
+        active: true,
+      })).rejects.toBeInstanceOf(BadRequestException)
+    }
   })
 })

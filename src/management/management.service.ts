@@ -111,7 +111,9 @@ export class ManagementService {
         ...saved,
         prices,
         promotions: Array.isArray(saved.promotions) ? saved.promotions : [],
-        products: Array.isArray(saved.products) ? saved.products : [],
+        products: Array.isArray(saved.products)
+          ? saved.products.map((product) => ({ ...product, stock: product.stock ?? 0 }))
+          : [],
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error
@@ -127,7 +129,16 @@ export class ManagementService {
       courts: settings.courts.filter((court) => court.active),
       openingHours: settings.openingHours,
       prices: settings.prices.filter((price) => price.active),
-      products: settings.products.filter((product) => product.active),
+      products: settings.products
+        .filter((product) => product.active)
+        .map(({ id, name, description, category, price, active }) => ({
+          id,
+          name,
+          description,
+          category,
+          price,
+          active,
+        })),
       services: settings.services.filter((service) => service.active),
       contact: settings.contact,
       location: settings.location,
@@ -150,9 +161,15 @@ export class ManagementService {
     if (!input || typeof input !== 'object' || Array.isArray(input)) {
       throw new BadRequestException('El archivo no contiene una configuración válida del local.')
     }
-    const settings = input as ManagementSettings
+    const settings = structuredClone(input as ManagementSettings)
+    if (Array.isArray(settings.products)) {
+      settings.products = settings.products.map((product) => ({
+        ...product,
+        stock: product.stock ?? 0,
+      }))
+    }
     this.validateSettings(settings)
-    return structuredClone(settings)
+    return settings
   }
 
   async createAnnouncement(input: Pick<VenueAnnouncement, 'title' | 'message' | 'active'>) {
@@ -268,6 +285,46 @@ export class ManagementService {
     return product
   }
 
+  async adjustProductStock(adjustments: Array<{ productId: string; delta: number }>) {
+    if (
+      !Array.isArray(adjustments)
+      || adjustments.length === 0
+      || adjustments.some((adjustment) =>
+        !adjustment?.productId?.trim()
+        || !Number.isInteger(adjustment.delta)
+        || adjustment.delta === 0,
+      )
+    ) {
+      throw new BadRequestException('Revisa el ajuste de stock.')
+    }
+
+    const aggregated = new Map<string, number>()
+    for (const { productId, delta } of adjustments) {
+      const id = productId.trim()
+      aggregated.set(id, (aggregated.get(id) ?? 0) + delta)
+    }
+
+    const settings = await this.getSettings()
+    const updatedProducts: VenueProduct[] = []
+    for (const [productId, delta] of aggregated) {
+      if (delta === 0) continue
+      const product = settings.products.find((item) => item.id === productId)
+      if (!product) throw new BadRequestException('No encontramos el producto para ajustar su stock.')
+      const nextStock = product.stock + delta
+      if (!Number.isInteger(nextStock) || nextStock < 0) {
+        throw new BadRequestException(
+          `Stock insuficiente para ${product.name}. Disponible: ${product.stock} unidades.`,
+        )
+      }
+      product.stock = nextStock
+      product.updatedAt = new Date().toISOString()
+      updatedProducts.push(product)
+    }
+
+    if (updatedProducts.length > 0) await this.saveSettings(settings)
+    return updatedProducts
+  }
+
   private validateSettings(input: ManagementSettings) {
     if (!input || !Array.isArray(input.courts) || input.courts.length === 0) {
       throw new BadRequestException('Debe existir al menos una cancha.')
@@ -377,15 +434,18 @@ export class ManagementService {
       || !['sweets', 'drinks', 'other'].includes(input?.category)
       || !Number.isFinite(input?.price)
       || input.price <= 0
+      || !Number.isInteger(input?.stock)
+      || input.stock < 0
       || typeof input?.active !== 'boolean'
     ) {
-      throw new BadRequestException('Completa el nombre, la categoría, el precio y el estado del producto.')
+      throw new BadRequestException('Completa el nombre, la categoría, el precio, el stock y el estado del producto.')
     }
     return {
       name,
       description,
       category: input.category,
       price: input.price,
+      stock: input.stock,
       active: input.active,
     }
   }

@@ -69,6 +69,7 @@ describe('ReservationService WhatsApp delivery', () => {
         description: 'Sin gas',
         category: 'drinks',
         price: 5,
+        stock: 10,
         active: true,
         createdAt: '2026-11-30T00:00:00.000Z',
         updatedAt: '2026-11-30T00:00:00.000Z',
@@ -83,6 +84,7 @@ describe('ReservationService WhatsApp delivery', () => {
       const dataFile = join(directory, 'reservations.json')
       const management = new ManagementService()
       vi.spyOn(management, 'getSettings').mockResolvedValue(managementSettings)
+      const adjustProductStock = vi.spyOn(management, 'adjustProductStock').mockResolvedValue([])
 
       const service = new ReservationService(management)
       Object.defineProperty(service, 'dataFile', { value: dataFile })
@@ -94,7 +96,7 @@ describe('ReservationService WhatsApp delivery', () => {
         missingConfiguration: [],
       })
 
-      return { service, dataFile, directory }
+      return { service, dataFile, directory, adjustProductStock }
     }
 
     const validBooking = {
@@ -538,6 +540,60 @@ describe('ReservationService WhatsApp delivery', () => {
           expect.objectContaining({ id: firstCharge.id, paid: false }),
           expect.objectContaining({ id: secondCharge.id, paid: false }),
         ]))
+      } finally {
+        await rm(directory, { recursive: true, force: true })
+      }
+    })
+
+    it('deducts stock when a product is sold and restores it when the pending charge is removed', async () => {
+      const reservation = {
+        id: 'WR-STOCK',
+        reservationName: 'Cliente',
+        phone: '71749816',
+        gameType: 'Raquet',
+        bookings: [{ date: '2030-01-02', courtId: 1, hours: ['10:00'] }],
+        status: 'confirmed',
+        createdAt: '2030-01-01T12:00:00.000Z',
+      }
+      const { service, adjustProductStock, directory } = await createTestService([reservation])
+
+      try {
+        const account = await service.addConsumption('WR-STOCK', {
+          items: [{ productId: 'water-500', quantity: 2 }],
+          paid: false,
+        })
+        const [charge] = account.consumptionCharges
+        expect(adjustProductStock).toHaveBeenCalledWith([
+          { productId: 'water-500', delta: -2 },
+        ])
+
+        await service.removeConsumptionCharge('WR-STOCK', charge.id)
+        expect(adjustProductStock).toHaveBeenLastCalledWith([
+          { productId: 'water-500', delta: 2 },
+        ])
+      } finally {
+        await rm(directory, { recursive: true, force: true })
+      }
+    })
+
+    it('rejects a sale when requested quantities exceed product stock', async () => {
+      const reservation = {
+        id: 'WR-OUT-OF-STOCK',
+        reservationName: 'Cliente',
+        phone: '71749816',
+        gameType: 'Raquet',
+        bookings: [{ date: '2030-01-02', courtId: 1, hours: ['10:00'] }],
+        status: 'confirmed',
+        createdAt: '2030-01-01T12:00:00.000Z',
+      }
+      const { service, adjustProductStock, directory } = await createTestService([reservation])
+
+      try {
+        await expect(service.addConsumption('WR-OUT-OF-STOCK', {
+          items: [{ productId: 'water-500', quantity: 11 }],
+          paid: false,
+        })).rejects.toThrow('Stock insuficiente')
+        expect(adjustProductStock).not.toHaveBeenCalled()
       } finally {
         await rm(directory, { recursive: true, force: true })
       }

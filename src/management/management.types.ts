@@ -63,6 +63,7 @@ export type VenueProduct = {
   description: string
   category: VenueProductCategory
   price: number
+  stock: number
   active: boolean
   createdAt: string
   updatedAt: string
@@ -70,7 +71,7 @@ export type VenueProduct = {
 
 export type VenueProductInput = Pick<
   VenueProduct,
-  'name' | 'description' | 'category' | 'price' | 'active'
+  'name' | 'description' | 'category' | 'price' | 'stock' | 'active'
 >
 
 export type ManagementSettings = {

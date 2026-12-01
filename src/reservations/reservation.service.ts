@@ -430,6 +430,33 @@ export class ReservationService {
     return operation
   }
 
+  private async persistReservationsWithStockAdjustments(
+    reservations: Reservation[],
+    adjustments: Array<{ productId: string; delta: number }>,
+  ) {
+    if (adjustments.length === 0) {
+      await this.persistReservations(reservations)
+      return
+    }
+
+    await this.management.adjustProductStock(adjustments)
+    try {
+      await this.persistReservations(reservations)
+    } catch (error) {
+      try {
+        await this.management.adjustProductStock(
+          adjustments.map(({ productId, delta }) => ({ productId, delta: -delta })),
+        )
+      } catch (rollbackError) {
+        const detail = rollbackError instanceof Error ? ` ${rollbackError.message}` : ''
+        throw new InternalServerErrorException(
+          `No se pudo guardar la venta ni restaurar el stock.${detail}`,
+        )
+      }
+      throw error
+    }
+  }
+
   private async persistCashClosures(closures: CashDayClosure[]) {
     await mkdir(dirname(this.cashClosuresFile), { recursive: true })
     const temporaryFile = `${this.cashClosuresFile}.tmp`
@@ -728,7 +755,7 @@ export class ReservationService {
     this.assertDepositWithinCourt(depositAmount, courtAmount)
     if (depositAmount > 0) {
       if (!['qr', 'cash'].includes(depositPaymentMethod ?? '')) {
-        throw new BadRequestException('Selecciona si el anticipo se recibió por QR o efectivo.')
+        throw new BadRequestException('Selecciona si el anticipo se recibió por QR o físico.')
       }
       await this.assertCashDayOpen(this.getAccountingDate(settings))
     }
@@ -909,7 +936,7 @@ export class ReservationService {
       }
       if (depositIncreased) {
         if (!['qr', 'cash'].includes(input.depositPaymentMethod ?? '')) {
-          throw new BadRequestException('Selecciona si el nuevo anticipo se recibió por QR o efectivo.')
+          throw new BadRequestException('Selecciona si el nuevo anticipo se recibió por QR o físico.')
         }
         await this.assertCashDayOpen(this.getAccountingDate(settings))
         const receivedAt = new Date().toISOString()
@@ -1008,6 +1035,21 @@ export class ReservationService {
           description: item.description?.trim() ?? '',
         }
       })
+      const requestedQuantities = new Map<string, number>()
+      for (const { product, quantity } of products) {
+        requestedQuantities.set(
+          product.id,
+          (requestedQuantities.get(product.id) ?? 0) + quantity,
+        )
+      }
+      for (const [productId, quantity] of requestedQuantities) {
+        const product = settings.products.find((item) => item.id === productId)
+        if (!product || product.stock < quantity) {
+          throw new BadRequestException(
+            `Stock insuficiente para ${product?.name ?? 'el producto'}. Disponible: ${product?.stock ?? 0} unidades.`,
+          )
+        }
+      }
 
       const createdAt = new Date().toISOString()
       const charges: ConsumptionCharge[] = products.map(({ product, quantity, description }) => ({
@@ -1026,7 +1068,13 @@ export class ReservationService {
         ...(input.paid ? { paidAt: createdAt } : {}),
       }))
       reservation.consumptionCharges = [...(reservation.consumptionCharges ?? []), ...charges]
-      await this.persistReservations(reservations)
+      await this.persistReservationsWithStockAdjustments(
+        reservations,
+        [...requestedQuantities].map(([productId, quantity]) => ({
+          productId,
+          delta: -quantity,
+        })),
+      )
       return { ...reservation }
     })
     this.mutationQueue = operation.catch(() => {})
@@ -1059,7 +1107,14 @@ export class ReservationService {
       }
 
       reservation.consumptionCharges = charges.filter((item) => item.id !== chargeId)
-      await this.persistReservations(reservations)
+      const stockAdjustments = charge.productId
+        && settings.products.some((product) => product.id === charge.productId)
+        ? [{ productId: charge.productId, delta: charge.quantity }]
+        : []
+      await this.persistReservationsWithStockAdjustments(
+        reservations,
+        stockAdjustments,
+      )
       return { ...reservation }
     })
     this.mutationQueue = operation.catch(() => {})
@@ -1259,7 +1314,7 @@ export class ReservationService {
         || !Number.isFinite(cashAmount)
         || cashAmount < 0
       ) {
-        throw new BadRequestException('Ingresa montos de pago válidos para QR y efectivo.')
+        throw new BadRequestException('Ingresa montos de pago válidos para QR y pago físico.')
       }
 
       const reservations = await this.readReservations()
