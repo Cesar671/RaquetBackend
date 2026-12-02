@@ -474,5 +474,65 @@
       ]
     },
     "depositPayments": []
+  },
+  {
+    "id": "WR-80CCE5C7-2D04-4DFF-BABE-E41FFBB8A047",
+    "reservationName": "cesar1",
+    "phone": "73751241",
+    "gameType": "Wally",
+    "ballProvidedByVenue": false,
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "courtHourlyRate": 35,
+    "courtAmount": 35,
+    "consumptionCharges": [],
+    "checkoutPayments": [],
+    "bookings": [
+      {
+        "date": "2026-12-01",
+        "courtId": 1,
+        "hours": [
+          "18:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-12-02T02:30:49.880Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "failed",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "error": "Authentication Error"
+    }
+  },
+  {
+    "id": "WR-10CEDDA2-E936-4A16-AA12-8674AE84964D",
+    "reservationName": "cesar 2",
+    "phone": "73751241",
+    "gameType": "Wally",
+    "ballProvidedByVenue": true,
+    "paymentMethod": "Pago por QR",
+    "depositAmount": 0,
+    "courtHourlyRate": 40,
+    "courtAmount": 40,
+    "consumptionCharges": [],
+    "checkoutPayments": [],
+    "bookings": [
+      {
+        "date": "2026-12-01",
+        "courtId": 1,
+        "hours": [
+          "17:00"
+        ]
+      }
+    ],
+    "createdAt": "2026-12-02T02:35:36.854Z",
+    "status": "confirmed",
+    "whatsappDelivery": {
+      "status": "failed",
+      "provider": "meta-whatsapp-cloud-api",
+      "recipient": "59173751241",
+      "error": "Unsupported post request. Object with ID '1945623369750743' does not exist, cannot be loaded due to missing permissions, or does not support this operation. Please read the Graph API documentation at https://developers.facebook.com/docs/graph-api"
+    }
   }
 ]
